@@ -3,133 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#F1E4D1">
+<meta name="theme-color" content="#1b1738">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="블록 캠프">
 <title>블록 캠프</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Russo+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <style>
-/* 런퀘스트·메뉴 앱과 같은 집: 베이지 종이, 남색 잉크, 하늘색·코랄 포인트. 판은 밤하늘 남색. */
+/* 레트로 오락실: 별 뜬 밤하늘, 핑크 오락기 틀, 네온 글자, 도트(픽셀) 글꼴 갈무리.
+   참고 이미지는 분위기·색만 — 그림·문구는 따라 하지 않음. */
 :root {
-  --bg: #F1E4D1; --bg2: #fbf6ee; --card: #e8dac4; --line: #dccab0; --ink: #162660; --soft: #4b5785; --dim: #8a91ab;
-  --sky: #D0E6FD; --coral: #ef8a62; --hi: #c75a33; --gold: #f3c766; --night: #162660; --night2: #1f3176;
-  --frame: #162660; --frame-d: #0a1338; --board: #162660; --btn: #162660; --btn-d: #0a1338; --on-btn: #fbf6ee;
-  --newbg: #fde9c2; --veil: rgba(22, 38, 96, .55); --on: #f3c766;
-  --title: "Black Han Sans", "Jua", sans-serif; --fun: "Jua", "Malgun Gothic", sans-serif; --num: "Russo One", "Jua", sans-serif;
+  --bg: #1b1738; --panel: #262052; --panel2: #31296a; --line: #4a3f96; --ink: #fff4e0; --soft: #cfc8ff; --dim: #8f86d0;
+  --frame: #ff6fae; --frame-d: #a8336d; --board: #0c0a1e; --out: #0c0a1e;
+  --cyan: #5ef2e0; --yellow: #ffd84d; --green: #8ef06a; --pink: #ff6fae; --orange: #ff9a4d; --purple: #b48cff;
+  --veil: rgba(8, 6, 22, .72);
+  --pix: "Galmuri11", "Malgun Gothic", monospace; --pix-b: "Galmuri14", "Galmuri11", monospace; --mono: "GalmuriMono11", "Galmuri11", monospace;
 }
-/* 밤 캠프: 같은 남색·코랄·베이지를 어둡게 뒤집은 것 (네온·검정 배경은 쓰지 않음) */
-body.night {
-  --bg: #111c4a; --bg2: #1b2862; --card: #1b2862; --line: #2d3f86; --ink: #F1E4D1; --soft: #c4cbe6; --dim: #8f98c4;
-  --hi: #ef8a62; --frame: #2d3f86; --frame-d: #070d26; --board: #0b1434; --btn: #ef8a62; --btn-d: #b8532e; --on-btn: #fff;
-  --newbg: #4a3d22; --veil: rgba(4, 8, 25, .7);
-}
+/* 우주 보라: 틀만 보라·청록으로 */
+body.space { --bg: #120f2e; --frame: #8b6cff; --frame-d: #5136c2; --line: #3e3a8c; --panel: #1d1a48; --panel2: #29246a; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--fun); overflow: hidden; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; color: var(--ink); font-family: var(--pix); overflow: hidden; overscroll-behavior: none; }
+body { background-color: var(--bg);
+  background-image:
+    radial-gradient(2px 2px at 22px 34px, #fff 50%, transparent 52%),
+    radial-gradient(2px 2px at 140px 90px, #cfc8ff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 80px 160px, #5ef2e0 50%, transparent 52%),
+    radial-gradient(2px 2px at 190px 200px, #fff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 40px 230px, #ffd84d 50%, transparent 52%),
+    radial-gradient(1px 1px at 110px 20px, #fff 50%, transparent 52%);
+  background-size: 240px 260px; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 .app { height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
   padding: calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); touch-action: none; }
 
-header { display: flex; align-items: center; gap: 10px; height: 44px; flex: none; }
-.logo { font-family: var(--title); font-size: 22px; line-height: 1; white-space: nowrap; }
-.logo b { color: var(--hi); font-weight: 400; }
+/* 도트 느낌: 둥근 모서리 대신 짙은 외곽선 + 번지지 않는 그림자 */
+.px { border: 3px solid var(--out); box-shadow: 0 4px 0 var(--out); }
+
+header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none; }
+.logo { font-family: var(--pix-b); font-size: 18px; line-height: 1; white-space: nowrap; padding: 6px 9px 5px;
+  background: var(--out); color: var(--frame); border: 3px solid var(--frame); box-shadow: 0 0 10px color-mix(in srgb, var(--frame) 55%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--frame) 70%, transparent); letter-spacing: 1px; }
+.logo b { color: var(--cyan); font-weight: 400; text-shadow: 0 0 6px rgba(94, 242, 224, .7); }
 .score { margin-left: auto; text-align: right; line-height: 1; }
-.score small { display: block; font-size: 11px; color: var(--dim); margin-bottom: 3px; }
-.score span { font-family: var(--num); font-size: 22px; }
-.icon-btn { width: 38px; height: 38px; border-radius: 12px; background: var(--bg2); border: 2px solid var(--line);
-  display: grid; place-items: center; font-size: 17px; flex: none; }
-.icon-btn:active { transform: scale(.94); }
+.score small { display: block; font-family: var(--mono); font-size: 10px; color: var(--cyan); margin-bottom: 4px; letter-spacing: 1px; }
+.score span { font-family: var(--mono); font-size: 20px; color: var(--yellow); text-shadow: 2px 2px 0 var(--frame-d); }
+.icon-btn { width: 38px; height: 38px; background: var(--panel2); color: var(--ink); display: grid; place-items: center; font-size: 16px; flex: none;
+  border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); }
+.icon-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--line), 0 1px 0 var(--out); }
 
 .play { flex: none; margin: auto 0; display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
-.side { width: 58px; align-self: flex-start; margin-top: 4px; flex: none; display: flex; flex-direction: column; gap: 7px; }
-.box.hot { border-color: var(--gold); background: var(--newbg); }
-.box { background: var(--bg2); border: 2px solid var(--line); border-radius: 12px; padding: 5px 4px 4px; text-align: center; }
-.box h4 { margin: 0 0 2px; font-size: 11px; font-weight: 400; color: var(--dim); }
-.box canvas { display: block; margin: 0 auto; }
-.box .big { font-family: var(--num); font-size: 18px; line-height: 1.2; }
+.side { width: 60px; align-self: flex-start; margin-top: 4px; flex: none; display: flex; flex-direction: column; gap: 7px; }
+.box { background: var(--panel); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); padding: 5px 3px 4px; text-align: center; }
+.box h4 { margin: 0 0 3px; font-size: 10px; font-weight: 400; color: var(--cyan); letter-spacing: 1px; }
+.box canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+.box .big { font-family: var(--mono); font-size: 16px; line-height: 1.25; color: var(--yellow); }
 .box.off canvas { opacity: .35; }
-.board-wrap { position: relative; flex: none; align-self: flex-start; margin-top: 4px; }
-#board { display: block; border-radius: 10px; box-shadow: 0 0 0 3px var(--frame), 0 6px 0 3px var(--frame-d); background: var(--board); }
+.box.hot { box-shadow: inset 0 0 0 2px var(--pink), 0 3px 0 var(--out); }
+.box.hot .big { color: var(--pink); animation: blink .6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .45; } }
 
-.pop { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none;
-  font-family: var(--title); font-size: 30px; color: var(--gold); text-shadow: 0 3px 0 #0a1338; opacity: 0; }
-.pop.show { animation: pop 1s ease-out; }
+/* 판 = 오락기 화면: 핑크 틀, 어두운 화면, 가는 주사선 */
+.board-wrap { position: relative; flex: none; align-self: flex-start; margin-top: 4px; }
+#board { display: block; background: var(--board); image-rendering: pixelated;
+  box-shadow: 0 0 0 3px var(--out), 0 0 0 7px var(--frame), 0 0 0 10px var(--out), 0 8px 0 10px var(--out), 0 0 26px 10px color-mix(in srgb, var(--frame) 30%, transparent); }
+.board-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+
+.pop { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; z-index: 2;
+  font-family: var(--pix-b); font-size: 26px; color: var(--yellow); text-shadow: 3px 3px 0 var(--frame-d), -2px -2px 0 var(--out); opacity: 0; }
+.pop.show { animation: pop 1s steps(10); }
 @keyframes pop { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.1); } 30% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
 
-.pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding-top: 10px; }
-.pad button { height: clamp(54px, 8dvh, 70px); border-radius: 16px; background: var(--bg2); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line);
-  font-size: 22px; display: grid; place-items: center; line-height: 1; touch-action: none; }
-.pad button small { font-size: 12px; color: var(--soft); margin-top: 2px; }
-.pad button.pressed, .pad button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
-.pad .drop { background: var(--coral); border-color: var(--hi); box-shadow: 0 4px 0 var(--hi); color: #fff; font-size: 18px; }
-.pad .drop small { color: #fff; }
-.pad .rot { color: #162660; background: var(--sky); border-color: #98bde6; box-shadow: 0 4px 0 #98bde6; font-size: 26px; }
-.pad .rot small { color: #162660; }
-.pad .drop.pressed, .pad .drop:active { box-shadow: 0 1px 0 var(--hi); }
+/* 오락기 버튼: 알록달록, 짙은 외곽선, 누르면 쑥 */
+.pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding-top: 16px; }
+.pad button { height: clamp(54px, 8dvh, 70px); color: var(--out); font-size: 22px; display: grid; place-items: center; line-height: 1; touch-action: none;
+  border: 3px solid var(--out); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.22), 0 5px 0 var(--out); border-radius: 6px; }
+.pad button small { font-size: 10px; margin-top: 3px; white-space: nowrap; }
+.pad button.pressed, .pad button:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.2), 0 1px 0 var(--out); }
+.pad .mv { background: var(--cyan); font-size: 24px; }
+.pad [data-k=hold] { background: var(--yellow); }
+.pad .drop { background: var(--pink); }
+.pad .rot { background: var(--green); font-size: 24px; }
 .pad.big button { height: clamp(66px, 10.5dvh, 86px); font-size: 28px; }
-.pad.big .drop { font-size: 22px; }
 .pad.hidden { display: none; }
-.pad .rot.pressed, .pad .rot:active { box-shadow: 0 1px 0 #98bde6; }
-/* 옮기기 버튼은 진한 남색으로 — 밝은 바탕에 묻히지 않게 */
-.pad .mv { background: var(--frame); border-color: var(--frame-d); box-shadow: 0 4px 0 var(--frame-d); color: #F1E4D1; font-size: 26px; }
-.pad .mv.pressed, .pad .mv:active { box-shadow: 0 1px 0 var(--frame-d); }
 
-/* 넓은 화면(폴드 펼침·태블릿)은 버튼 줄을 조금 넓고 크게, 높이가 낮은 화면(가로로 눕힘)은 정보 칸을 두 칸씩 */
+/* 넓은 화면(폴드 펼침·태블릿)은 버튼 줄을 조금 넓고 크게, 높이가 낮은 화면(가로로 눕힘)은 정보 칸을 세 칸씩 */
 .app.wide { max-width: 760px; }
 .app.wide .pad button { height: clamp(56px, 9dvh, 84px); font-size: 28px; }
-.app.wide .pad .drop { font-size: 22px; }
+.app.wide .pad button small { font-size: 12px; }
 @media (max-height: 520px) {
   .pad button, .app.wide .pad button, .pad.big button { height: clamp(44px, 13dvh, 60px); }
-  .app.wide .side { width: 180px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .app.wide .side { width: 186px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .app.wide .side .box:first-child { grid-row: span 3; }
   .app.wide .box { padding: 3px 3px 2px; }
-  .app.wide .box .big { font-size: 15px; }
+  .app.wide .box .big { font-size: 14px; }
 }
 
-/* 덮는 화면(시작·멈춤·끝) */
+/* 덮는 화면(시작·멈춤·끝·설정) = 오락기 화면 카드 */
 .sheet { position: fixed; inset: 0; background: var(--veil); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
 .sheet.on { display: flex; }
-.card { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; background: var(--bg); border-radius: 24px; padding: 22px 20px 20px; text-align: center; border: 3px solid var(--frame); box-shadow: 0 8px 0 var(--frame-d); }
-.card h2 { font-family: var(--title); font-weight: 400; font-size: 34px; margin: 4px 0 2px; }
-.card h2 b { color: var(--hi); font-weight: 400; }
-.card p { margin: 6px 0; color: var(--soft); font-size: 15px; }
-.card .num { font-family: var(--num); font-size: 40px; color: var(--ink); margin: 6px 0 0; }
-.btn { display: block; width: 100%; height: 54px; border-radius: 16px; font-size: 20px; margin-top: 10px;
-  background: var(--btn); color: var(--on-btn); box-shadow: 0 4px 0 var(--btn-d); }
-.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn-d); }
-.btn.light { background: var(--bg2); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+.card { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; background: var(--panel); padding: 20px 18px 18px; text-align: center;
+  border: 3px solid var(--out); box-shadow: inset 0 0 0 4px var(--frame), inset 0 0 0 7px var(--out), 0 8px 0 var(--out), 0 0 30px color-mix(in srgb, var(--frame) 35%, transparent); }
+.card h2 { font-family: var(--pix-b); font-weight: 400; font-size: 30px; margin: 8px 0 4px; color: var(--ink); text-shadow: 3px 3px 0 var(--frame-d); letter-spacing: 1px; }
+.card h2 b { color: var(--frame); font-weight: 400; text-shadow: 3px 3px 0 var(--out); }
+.card .sub { font-family: var(--mono); font-size: 11px; color: var(--cyan); letter-spacing: 3px; margin-top: -2px; }
+.card p { margin: 8px 0; color: var(--soft); font-size: 13px; line-height: 1.5; }
+.card .num { font-family: var(--mono); font-size: 38px; color: var(--yellow); margin: 6px 0 0; text-shadow: 3px 3px 0 var(--frame-d); }
+.btn { display: block; width: 100%; height: 52px; font-size: 18px; margin-top: 12px; font-family: var(--pix-b);
+  background: var(--frame); color: var(--out); border: 3px solid var(--out); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 5px 0 var(--out); }
+.btn:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 1px 0 var(--out); }
+.btn.light { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line), 0 5px 0 var(--out); font-family: var(--pix); font-size: 15px; height: 46px; }
+.btn.go::after { content: " ▶"; animation: blink 1s steps(2) infinite; }
 .lvpick { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 4px; }
-.lvpick button { width: 42px; height: 42px; border-radius: 50%; background: var(--bg2); border: 2px solid var(--line); font-size: 22px; }
-.lvpick span { font-family: var(--num); font-size: 26px; min-width: 40px; }
-.ranks { list-style: none; margin: 12px 0 4px; padding: 0; text-align: left; background: var(--bg2); border-radius: 14px; border: 2px solid var(--line); }
-.ranks li { display: flex; gap: 10px; padding: 7px 12px; font-size: 15px; border-top: 1px dashed var(--line); }
-.ranks li:first-child { border-top: 0; }
-.ranks li b { font-family: var(--num); font-weight: 400; width: 18px; color: var(--hi); }
-.ranks li span { margin-left: auto; font-family: var(--num); }
-.ranks li em { font-style: normal; color: var(--dim); font-size: 13px; }
-.ranks li.new { background: var(--newbg); }
+.lvpick button { width: 40px; height: 40px; background: var(--panel2); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); font-size: 20px; }
+.lvpick small { color: var(--cyan) !important; font-size: 11px; }
+.lvpick span { font-family: var(--mono); font-size: 24px; min-width: 40px; color: var(--yellow); }
+.ranks { list-style: none; margin: 12px 0 4px; padding: 0; text-align: left; background: var(--out); border: 2px solid var(--line); font-family: var(--mono); }
+.ranks li { display: flex; gap: 10px; padding: 6px 10px; font-size: 13px; color: var(--soft); }
+.ranks li b { font-weight: 400; width: 18px; color: var(--pink); }
+.ranks li span { margin-left: auto; color: var(--yellow); }
+.ranks li em { font-style: normal; color: var(--dim); font-size: 11px; }
+.ranks li.new { background: color-mix(in srgb, var(--frame) 25%, transparent); animation: blink .8s steps(2) 4; }
 @media (pointer: coarse) { .kbd { display: none; } }
 .opt { text-align: left; margin-top: 14px; }
-.opt h4 { margin: 0 0 6px 2px; font-weight: 400; font-size: 15px; }
-.opt p { font-size: 12px !important; margin: 5px 2px 0 !important; color: var(--dim) !important; text-align: left; }
-.seg { display: flex; background: var(--bg2); border: 2px solid var(--line); border-radius: 14px; padding: 3px; gap: 3px; }
-.seg button { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; font-size: 14px; color: var(--soft); white-space: nowrap; }
-.seg button.on { background: var(--btn); color: var(--on-btn); }
-.how { font-size: 13px !important; color: var(--dim) !important; line-height: 1.5; }
-.mini { display: flex; gap: 8px; justify-content: center; margin-top: 4px; color: var(--soft); font-size: 15px; }
-.mini span { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; }
-.tag { display: inline-block; background: var(--gold); color: #162660; border-radius: 99px; padding: 3px 12px; font-size: 14px; margin-top: 4px; }
+.opt h4 { margin: 0 0 6px 2px; font-weight: 400; font-size: 13px; color: var(--cyan); }
+.opt p { font-size: 11px !important; margin: 5px 2px 0 !important; color: var(--dim) !important; text-align: left; }
+.seg { display: flex; background: var(--out); border: 2px solid var(--line); padding: 3px; gap: 3px; }
+.seg button { flex: 1 1 0; min-width: 0; height: 38px; font-size: 12px; color: var(--soft); white-space: nowrap; }
+.seg button.on { background: var(--frame); color: var(--out); }
+.how { font-size: 11px !important; color: var(--dim) !important; line-height: 1.6 !important; }
+.mini { display: flex; gap: 8px; justify-content: center; margin-top: 6px; font-family: var(--mono); font-size: 13px; }
+.mini span { background: var(--out); border: 2px solid var(--line); padding: 4px 10px; color: var(--soft); }
+.tag { display: inline-block; background: var(--yellow); color: var(--out); padding: 4px 12px; font-size: 13px; margin-top: 6px; border: 2px solid var(--out); animation: blink 1s steps(2) infinite; }
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header>
     <div class="logo">블록 <b>캠프</b></div>
-    <div class="score"><small>점수</small><span id="score">0</span></div>
+    <div class="score"><small>SCORE</small><span id="score">0</span></div>
     <button class="icon-btn" id="b-set" aria-label="설정">⚙</button>
     <button class="icon-btn" id="b-pause" aria-label="멈춤">⏸</button>
   </header>
@@ -161,10 +176,11 @@ header { display: flex; align-items: center; gap: 10px; height: 44px; flex: none
 <div class="sheet on" id="s-start">
   <div class="card">
     <h2>블록 <b>캠프</b></h2>
+    <div class="sub">★ BLOCK CAMP ★</div>
     <p>떨어지는 블록을 맞춰 가로줄을 꽉 채우면 사라져요.</p>
     <div class="lvpick"><button id="lv-m">−</button><div><small style="color:var(--dim)">시작 단계</small><br><span id="lv">1</span></div><button id="lv-p">+</button></div>
     <ol class="ranks" id="ranks"></ol>
-    <button class="btn" id="b-start">시작하기</button>
+    <button class="btn go" id="b-start">시작하기</button>
     <button class="btn light" id="b-set2">⚙ 설정</button>
     <p class="how"><span id="how-touch">화면을 톡 = 돌리기 · 옆으로 끌기 = 옮기기 · 천천히 아래로 = 내리기 · 아래로 휙 = 바로 내리기 · 위로 휙 = 보관</span><span class="kbd"><br>키보드: ← → 옮기기 · ↑ 돌리기 · ↓ 내리기 · 스페이스 바로 내리기 · C 보관 · P 멈춤</span></p>
   </div>
@@ -172,9 +188,10 @@ header { display: flex; align-items: center; gap: 10px; height: 44px; flex: none
 
 <div class="sheet" id="s-pause">
   <div class="card">
-    <h2>잠깐 쉬어요</h2>
+    <h2>PAUSE</h2>
+    <div class="sub">잠깐 쉬어요</div>
     <div class="mini"><span id="p-score">0점</span><span id="p-lines">0줄</span></div>
-    <button class="btn" id="b-resume">계속하기</button>
+    <button class="btn go" id="b-resume">계속하기</button>
     <button class="btn light" id="b-restart">처음부터 다시</button>
     <button class="btn light" id="b-set3">⚙ 설정</button>
     <button class="btn light" id="b-home">처음 화면</button>
@@ -183,12 +200,12 @@ header { display: flex; align-items: center; gap: 10px; height: 44px; flex: none
 
 <div class="sheet" id="s-over">
   <div class="card">
-    <h2>끝!</h2>
+    <h2>GAME <b>OVER</b></h2>
     <div class="num" id="o-score">0</div>
     <div id="o-new"></div>
     <div class="mini"><span id="o-lines">0줄</span><span id="o-level">1단계</span></div>
     <ol class="ranks" id="o-ranks"></ol>
-    <button class="btn" id="b-again">한 판 더</button>
+    <button class="btn go" id="b-again">한 판 더</button>
     <button class="btn light" id="b-home2">처음 화면</button>
   </div>
 </div>
@@ -205,7 +222,7 @@ header { display: flex; align-items: center; gap: 10px; height: 44px; flex: none
       <div class="seg" data-opt="sens"><button data-v="low">둔하게</button><button data-v="mid">보통</button><button data-v="high">예민하게</button></div>
       <p>예민할수록 조금만 끌어도 한 칸 움직여요.</p></div>
     <div class="opt"><h4>화면</h4>
-      <div class="seg" data-opt="theme"><button data-v="day">☀ 낮 캠프</button><button data-v="night">☾ 밤 캠프</button></div></div>
+      <div class="seg" data-opt="theme"><button data-v="arcade">핑크 오락실</button><button data-v="space">우주 보라</button></div></div>
     <div class="opt"><h4>소리</h4>
       <div class="seg" data-opt="sound"><button data-v="on">켜기</button><button data-v="off">끄기</button></div></div>
     <button class="btn" id="b-set-close">닫기</button>
@@ -216,11 +233,11 @@ header { display: flex; align-items: center; gap: 10px; height: 44px; flex: none
 <script>
 const $ = (id) => document.getElementById(id);
 const KEY = "blockcamp-v1";
-const COLORS = { I: "#6FB7E8", O: "#F3C766", T: "#B994D6", S: "#8CC58A", Z: "#EF8A62", J: "#5B7BD5", L: "#F1E4D1" };
+const COLORS = { I: "#5ef2e0", O: "#ffd84d", T: "#b48cff", S: "#8ef06a", Z: "#ff6fae", J: "#5b8cff", L: "#ff9a4d" };
 const DPR = Math.min(window.devicePixelRatio || 1, 3);
 
 function loadSave() {
-  const d = { ranks: [], sound: true, startLevel: 1, ctrl: "both", btn: "normal", sens: "mid", theme: "day" };
+  const d = { ranks: [], sound: true, startLevel: 1, ctrl: "both", btn: "normal", sens: "mid", theme: "arcade" };
   try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); }
   catch (e) { return d; }
 }
@@ -231,7 +248,7 @@ let S = null;          // 게임 상태(game.js)
 let running = false;   // 진행 중(멈춤·끝이 아님)
 let fallT = 0, lockT = 0, clearT = 0, lastTS = 0;
 let CELL = 24;
-let BOARD_BG = "#162660";
+let BOARD_BG = "#0c0a1e", GRID = "rgba(255,111,174,.13)";
 
 /* ---------- 크기 ---------- */
 const boardC = $("board"), bctx = boardC.getContext("2d");
@@ -259,18 +276,22 @@ function shade(hex, f) {
   const m = (v) => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f);
   return `rgb(${m(r)},${m(g)},${m(b)})`;
 }
+// 도트 블록: 짙은 테두리 + 밝은 위·왼쪽 / 어두운 아래·오른쪽 + 반짝 점 하나
 function block(ctx, x, y, s, color, ghost) {
-  const p = Math.max(1, s * 0.06), r = s * 0.2;
+  x = Math.round(x); y = Math.round(y);
+  const b = Math.max(2, Math.round(s * 0.13)), o = s >= 14 ? 1 : 0;
   if (ghost) {
-    ctx.strokeStyle = color; ctx.globalAlpha = 0.45; ctx.lineWidth = Math.max(1.5, s * 0.08);
-    ctx.beginPath(); ctx.roundRect(x + p + 1, y + p + 1, s - 2 * p - 2, s - 2 * p - 2, r); ctx.stroke(); ctx.globalAlpha = 1; return;
+    ctx.globalAlpha = 0.55; ctx.fillStyle = color;
+    ctx.fillRect(x + o, y + o, s - 2 * o, 2); ctx.fillRect(x + o, y + s - o - 2, s - 2 * o, 2);
+    ctx.fillRect(x + o, y + o, 2, s - 2 * o); ctx.fillRect(x + s - o - 2, y + o, 2, s - 2 * o);
+    ctx.globalAlpha = 1; return;
   }
-  ctx.fillStyle = shade(color, -0.28);
-  ctx.beginPath(); ctx.roundRect(x + p, y + p, s - 2 * p, s - 2 * p, r); ctx.fill();
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.roundRect(x + p, y + p, s - 2 * p, s - 2 * p - s * 0.12, r); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.35)";
-  ctx.beginPath(); ctx.roundRect(x + s * 0.22, y + s * 0.18, s * 0.3, s * 0.12, s * 0.06); ctx.fill();
+  ctx.fillStyle = "#0c0a1e"; ctx.fillRect(x, y, s, s);
+  const ix = x + o, iy = y + o, n = s - 2 * o;
+  ctx.fillStyle = color; ctx.fillRect(ix, iy, n, n);
+  ctx.fillStyle = shade(color, 0.5); ctx.fillRect(ix, iy, n, b); ctx.fillRect(ix, iy, b, n);
+  ctx.fillStyle = shade(color, -0.35); ctx.fillRect(ix, iy + n - b, n, b); ctx.fillRect(ix + n - b, iy, b, n);
+  ctx.fillStyle = "#fff"; ctx.fillRect(ix + b, iy + b, b, b);
 }
 function drawMini(ctx, t, cx, cy, s) {
   const m = BC.SHAPES[t]; let minR = 9, maxR = -1, minC = 9, maxC = -1;
@@ -281,16 +302,17 @@ function drawMini(ctx, t, cx, cy, s) {
 function draw() {
   const c = bctx, W = BC.W * CELL, H = BC.H * CELL;
   c.fillStyle = BOARD_BG; c.fillRect(0, 0, W, H);
-  c.fillStyle = "rgba(208,230,253,.06)";
-  for (let y = 0; y < BC.H; y++) for (let x = 0; x < BC.W; x++) if ((x + y) % 2 === 0) c.fillRect(x * CELL, y * CELL, CELL, CELL);
+  c.fillStyle = GRID;
+  for (let x = 1; x < BC.W; x++) c.fillRect(x * CELL, 0, 1, H);
+  for (let y = 1; y < BC.H; y++) c.fillRect(0, y * CELL, W, 1);
   if (!S) return;
   const flash = S.clearing ? new Set(S.clearing) : null;
   for (let y = 0; y < BC.H; y++) for (let x = 0; x < BC.W; x++) {
     const v = S.board[y][x]; if (!v) continue;
     if (flash && flash.has(y)) {
       const k = Math.min(1, clearT / 220);
-      c.globalAlpha = 1 - k * 0.8; block(c, x * CELL, y * CELL, CELL, "#fbf6ee"); c.globalAlpha = 1;
-    } else block(c, x * CELL, y * CELL, CELL, S.over ? "#8a91ab" : COLORS[v]);
+      c.globalAlpha = 1 - k * 0.8; block(c, x * CELL, y * CELL, CELL, "#ffffff"); c.globalAlpha = 1;
+    } else block(c, x * CELL, y * CELL, CELL, S.over ? "#6a6396" : COLORS[v]);
   }
   if (S.cur && !S.over) {
     const gy = BC.ghostY(S);
@@ -418,10 +440,11 @@ const CTRL_HELP = { both: "아래 버튼과 화면 손가락 조작을 함께 �
   touch: "버튼을 숨기고 판을 크게 보여줘요. 화면을 톡·끌기·휙으로 조작해요." };
 function optValue(k) { return k === "sound" ? (SAVE.sound ? "on" : "off") : SAVE[k]; }
 function applySettings() {
-  const night = SAVE.theme === "night";
-  document.body.classList.toggle("night", night);
-  BOARD_BG = night ? "#0b1434" : "#162660";
-  document.querySelector('meta[name="theme-color"]').content = night ? "#111c4a" : "#F1E4D1";
+  if (SAVE.theme !== "space") SAVE.theme = "arcade"; // 예전 낮/밤 값은 오락실로
+  const space = SAVE.theme === "space";
+  document.body.classList.toggle("space", space);
+  GRID = space ? "rgba(94,242,224,.12)" : "rgba(255,111,174,.13)";
+  document.querySelector('meta[name="theme-color"]').content = space ? "#120f2e" : "#1b1738";
   $("pad").classList.toggle("hidden", SAVE.ctrl === "touch");
   $("pad").classList.toggle("big", SAVE.btn === "big");
   $("opt-size").style.display = SAVE.ctrl === "touch" ? "none" : "";
@@ -510,7 +533,7 @@ function gameOver() {
   const idx = SAVE.ranks.indexOf(rec);
   $("o-score").textContent = S.score.toLocaleString();
   $("o-lines").textContent = S.lines + "줄"; $("o-level").textContent = S.level + "단계";
-  $("o-new").innerHTML = idx === 0 && S.score > 0 ? '<span class="tag">🏕 최고 기록!</span>' : "";
+  $("o-new").innerHTML = idx === 0 && S.score > 0 ? '<span class="tag">★ NEW RECORD ★</span>' : "";
   $("o-ranks").innerHTML = rankHTML(idx);
   updateBest();
   setTimeout(() => $("s-over").classList.add("on"), 700);
