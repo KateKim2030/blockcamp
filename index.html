@@ -11,6 +11,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kirang+Haerang&display=swap">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <style>
 /* 레트로 오락실: 별 뜬 밤하늘, 핑크 오락기 틀, 네온 글자, 도트(픽셀) 글꼴 갈무리.
@@ -20,12 +22,13 @@
   --frame: #ff6fae; --frame-d: #a8336d; --board: #0c0a1e; --out: #0c0a1e;
   --cyan: #5ef2e0; --yellow: #ffd84d; --green: #8ef06a; --pink: #ff6fae; --orange: #ff9a4d; --purple: #b48cff;
   --veil: rgba(8, 6, 22, .72);
+  --hand: "Kirang Haerang", "Galmuri11", "Malgun Gothic", sans-serif;
   --pix: "Galmuri11", "Malgun Gothic", monospace; --pix-b: "Galmuri14", "Galmuri11", monospace; --mono: "GalmuriMono11", "Galmuri11", monospace;
 }
 /* 우주 보라: 틀만 보라·청록으로 */
 body.space { --bg: #120f2e; --frame: #8b6cff; --frame-d: #5136c2; --line: #3e3a8c; --panel: #1d1a48; --panel2: #29246a; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-html, body { margin: 0; height: 100%; color: var(--ink); font-family: var(--pix); overflow: hidden; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; color: var(--ink); font-family: var(--hand); overflow: hidden; overscroll-behavior: none; }
 body { background-color: var(--bg);
   background-image:
     radial-gradient(2px 2px at 22px 34px, #fff 50%, transparent 52%),
@@ -43,7 +46,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .px { border: 3px solid var(--out); box-shadow: 0 4px 0 var(--out); }
 
 header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none; }
-.logo { font-family: var(--pix-b); font-size: 18px; line-height: 1; white-space: nowrap; padding: 6px 9px 5px;
+.logo { font-family: var(--hand); font-size: 24px; line-height: 1; white-space: nowrap; padding: 6px 9px 5px;
   background: var(--out); color: var(--frame); border: 3px solid var(--frame); box-shadow: 0 0 10px color-mix(in srgb, var(--frame) 55%, transparent);
   text-shadow: 0 0 6px color-mix(in srgb, var(--frame) 70%, transparent); letter-spacing: 1px; }
 .logo b { color: var(--cyan); font-weight: 400; text-shadow: 0 0 6px rgba(94, 242, 224, .7); }
@@ -57,7 +60,7 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 .play { flex: none; margin: auto 0; display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
 .side { width: 60px; align-self: flex-start; margin-top: 4px; flex: none; display: flex; flex-direction: column; gap: 7px; }
 .box { background: var(--panel); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); padding: 5px 3px 4px; text-align: center; }
-.box h4 { margin: 0 0 3px; font-size: 10px; font-weight: 400; color: var(--cyan); letter-spacing: 1px; }
+.box h4 { margin: 0 0 2px; font-size: 15px; font-weight: 400; color: var(--cyan); letter-spacing: 1px; }
 .box canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
 .box .big { font-family: var(--mono); font-size: 16px; line-height: 1.25; color: var(--yellow); }
 .box.off canvas { opacity: .35; }
@@ -73,15 +76,15 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
   background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
 
 .pop { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; z-index: 2;
-  font-family: var(--pix-b); font-size: 26px; color: var(--yellow); text-shadow: 3px 3px 0 var(--frame-d), -2px -2px 0 var(--out); opacity: 0; }
+  font-family: var(--hand); font-size: 34px; color: var(--yellow); text-shadow: 3px 3px 0 var(--frame-d), -2px -2px 0 var(--out); opacity: 0; }
 .pop.show { animation: pop 1s steps(10); }
 @keyframes pop { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.1); } 30% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
 
 /* 오락기 버튼: 알록달록, 짙은 외곽선, 누르면 쑥 */
 .pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding-top: 16px; }
-.pad button { height: clamp(54px, 8dvh, 70px); color: var(--out); font-size: 22px; display: grid; place-items: center; line-height: 1; touch-action: none;
+.pad button { font-family: var(--pix); height: clamp(54px, 8dvh, 70px); color: var(--out); font-size: 22px; display: grid; place-items: center; line-height: 1; touch-action: none;
   border: 3px solid var(--out); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.22), 0 5px 0 var(--out); border-radius: 6px; }
-.pad button small { font-size: 10px; margin-top: 3px; white-space: nowrap; }
+.pad button small { font-family: var(--pix); font-size: 10px; margin-top: 4px; white-space: nowrap; }
 .pad button.pressed, .pad button:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.2), 0 1px 0 var(--out); }
 .pad .mv { background: var(--cyan); font-size: 24px; }
 .pad [data-k=hold] { background: var(--yellow); }
@@ -107,37 +110,38 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 .sheet.on { display: flex; }
 .card { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; background: var(--panel); padding: 20px 18px 18px; text-align: center;
   border: 3px solid var(--out); box-shadow: inset 0 0 0 4px var(--frame), inset 0 0 0 7px var(--out), 0 8px 0 var(--out), 0 0 30px color-mix(in srgb, var(--frame) 35%, transparent); }
-.card h2 { font-family: var(--pix-b); font-weight: 400; font-size: 30px; margin: 8px 0 4px; color: var(--ink); text-shadow: 3px 3px 0 var(--frame-d); letter-spacing: 1px; }
+.card h2 { font-family: var(--hand); font-weight: 400; font-size: 40px; margin: 8px 0 4px; color: var(--ink); text-shadow: 3px 3px 0 var(--frame-d); letter-spacing: 1px; }
 .card h2 b { color: var(--frame); font-weight: 400; text-shadow: 3px 3px 0 var(--out); }
 .card .sub { font-family: var(--mono); font-size: 11px; color: var(--cyan); letter-spacing: 3px; margin-top: -2px; }
-.card p { margin: 8px 0; color: var(--soft); font-size: 13px; line-height: 1.5; }
+.card p { margin: 8px 0; color: var(--soft); font-size: 16px; line-height: 1.5; }
 .card .num { font-family: var(--mono); font-size: 38px; color: var(--yellow); margin: 6px 0 0; text-shadow: 3px 3px 0 var(--frame-d); }
-.btn { display: block; width: 100%; height: 52px; font-size: 18px; margin-top: 12px; font-family: var(--pix-b);
+.btn { display: block; width: 100%; height: 52px; font-size: 24px; margin-top: 12px; font-family: var(--hand);
   background: var(--frame); color: var(--out); border: 3px solid var(--out); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 5px 0 var(--out); }
 .btn:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 1px 0 var(--out); }
-.btn.light { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line), 0 5px 0 var(--out); font-family: var(--pix); font-size: 15px; height: 46px; }
+.btn.light { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line), 0 5px 0 var(--out); font-family: var(--hand); font-size: 19px; height: 46px; }
 .btn.go::after { content: " ▶"; animation: blink 1s steps(2) infinite; }
 .lvpick { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 4px; }
-.lvpick button { width: 40px; height: 40px; background: var(--panel2); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); font-size: 20px; }
-.lvpick small { color: var(--cyan) !important; font-size: 11px; }
+.lvpick button { font-family: var(--mono); width: 40px; height: 40px; background: var(--panel2); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); font-size: 20px; }
+.lvpick small { color: var(--cyan) !important; font-size: 14px; }
 .lvpick span { font-family: var(--mono); font-size: 24px; min-width: 40px; color: var(--yellow); }
 .ranks { list-style: none; margin: 12px 0 4px; padding: 0; text-align: left; background: var(--out); border: 2px solid var(--line); font-family: var(--mono); }
 .ranks li { display: flex; gap: 10px; padding: 6px 10px; font-size: 13px; color: var(--soft); }
 .ranks li b { font-weight: 400; width: 18px; color: var(--pink); }
 .ranks li span { margin-left: auto; color: var(--yellow); }
 .ranks li em { font-style: normal; color: var(--dim); font-size: 11px; }
+.ranks li:only-child { font-family: var(--pix); }
 .ranks li.new { background: color-mix(in srgb, var(--frame) 25%, transparent); animation: blink .8s steps(2) 4; }
 @media (pointer: coarse) { .kbd { display: none; } }
 .opt { text-align: left; margin-top: 14px; }
-.opt h4 { margin: 0 0 6px 2px; font-weight: 400; font-size: 13px; color: var(--cyan); }
-.opt p { font-size: 11px !important; margin: 5px 2px 0 !important; color: var(--dim) !important; text-align: left; }
+.opt h4 { margin: 0 0 6px 2px; font-weight: 400; font-size: 16px; color: var(--cyan); }
+.opt p { font-family: var(--pix); font-size: 11px !important; margin: 5px 2px 0 !important; color: var(--dim) !important; text-align: left; }
 .seg { display: flex; background: var(--out); border: 2px solid var(--line); padding: 3px; gap: 3px; }
-.seg button { flex: 1 1 0; min-width: 0; height: 38px; font-size: 12px; color: var(--soft); white-space: nowrap; }
+.seg button { flex: 1 1 0; min-width: 0; height: 40px; font-size: 18px; color: var(--soft); white-space: nowrap; }
 .seg button.on { background: var(--frame); color: var(--out); }
-.how { font-size: 11px !important; color: var(--dim) !important; line-height: 1.6 !important; }
+.how { font-family: var(--pix); font-size: 11px !important; color: var(--dim) !important; line-height: 1.6 !important; }
 .mini { display: flex; gap: 8px; justify-content: center; margin-top: 6px; font-family: var(--mono); font-size: 13px; }
 .mini span { background: var(--out); border: 2px solid var(--line); padding: 4px 10px; color: var(--soft); }
-.tag { display: inline-block; background: var(--yellow); color: var(--out); padding: 4px 12px; font-size: 13px; margin-top: 6px; border: 2px solid var(--out); animation: blink 1s steps(2) infinite; }
+.tag { display: inline-block; background: var(--yellow); color: var(--out); padding: 3px 12px; font-size: 13px; font-family: var(--mono); margin-top: 6px; border: 2px solid var(--out); animation: blink 1s steps(2) infinite; }
 </style>
 </head>
 <body>
