@@ -103,6 +103,13 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 /* 오른쪽 정보 칸이 판보다 길어지면(폴드 펼침·가로 화면) 세 칸씩 접어서 버튼 줄을 밀어내지 않게 — layout()이 붙임 */
 .app.tight .side { width: 186px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .app.tight .side .box:first-child { grid-row: span 3; }
+/* 두 칸씩 접기(폭이 좁아 판을 가운데 두기 어려울 때) */
+.app.tight2 .side { width: 124px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.app.tight2 .side .box:first-child { grid-row: span 2; }
+.app.tight2 .box { padding: 3px 3px 2px; }
+.app.tight2 .box .big { font-size: 14px; }
+/* 판을 화면 가운데에: 왼쪽에 정보 칸만큼 빈 자리를 둠 */
+.play.center::before { content: ""; flex: none; width: var(--sw, 60px); }
 .app.tight .box { padding: 3px 3px 2px; }
 .app.tight .box .big { font-size: 14px; }
 
@@ -171,8 +178,8 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 
   <div class="pad" id="pad">
     <button class="mv" data-k="left">◀</button>
-    <button data-k="hold">⇄<small>보관</small></button>
     <button class="drop" data-k="hard">⤓<small>바로 내리기</small></button>
+    <button data-k="hold">⇄<small>보관</small></button>
     <button class="mv" data-k="right">▶</button>
     <button class="rot" data-k="cw">↻<small>모양 바꾸기</small></button>
   </div>
@@ -266,16 +273,29 @@ function layout() {
   const wide = innerWidth / innerHeight > 0.7;
   app.classList.toggle("wide", wide);
   const side = app.querySelector(".side");
-  const fit = () => {
-    const availH = app.clientHeight - head.offsetHeight - pad.offsetHeight - 40;
-    const availW = Math.min(app.clientWidth, wide ? 760 : 520) - 24 - side.offsetWidth - 10 - 8;
-    CELL = Math.max(8, Math.floor(Math.min(availH / BC.H, availW / BC.W)));
-    setCanvas(boardC, CELL * BC.W, CELL * BC.H);
+  const play = app.querySelector(".play");
+  // 정보 칸 모양(한 줄·두 칸·세 칸) × 판 가운데 두기(예/아니오) 중 판이 가장 크게 나오는 것을 고름.
+  // 가운데 두기는 판이 조금(10% 안쪽) 작아지더라도 우선. 정보 칸이 판보다 길면 버튼 줄을 밀어내므로 뺌.
+  const availH = app.clientHeight - head.offsetHeight - pad.offsetHeight - 40;
+  const setMode = (m, c) => {
+    app.classList.remove("tight", "tight2"); if (m) app.classList.add(m);
+    play.classList.toggle("center", c);
+    play.style.setProperty("--sw", side.offsetWidth + "px");
   };
-  app.classList.remove("tight");
-  fit();
-  // 정보 칸이 판보다 길면 세 칸씩 접고 다시 맞춤
-  if (side.offsetHeight > boardC.offsetHeight + 4) { app.classList.add("tight"); fit(); }
+  let best = null;
+  for (const c of [true, false]) for (const m of ["", "tight2", "tight"]) {
+    setMode(m, c);
+    const sw = side.offsetWidth;
+    const availW = Math.min(app.clientWidth, wide ? 760 : 520) - 24 - (sw + 10) * (c ? 2 : 1) - 8;
+    const cell = Math.max(8, Math.floor(Math.min(availH / BC.H, availW / BC.W)));
+    if (side.offsetHeight > cell * BC.H + 12) continue;
+    const score = cell * (c ? 1.1 : 1);
+    if (!best || score > best.score) best = { m, c, cell, score };
+  }
+  if (!best) best = { m: "tight", c: false, cell: Math.max(8, Math.floor(availH / BC.H)) };
+  setMode(best.m, best.c);
+  CELL = best.cell;
+  setCanvas(boardC, CELL * BC.W, CELL * BC.H);
   // 그래도 버튼 줄이 화면 밖으로 밀리면 판을 한 칸씩 줄임
   while (app.scrollHeight > app.clientHeight + 1 && CELL > 8) { CELL--; setCanvas(boardC, CELL * BC.W, CELL * BC.H); }
   setCanvas(holdC, 50, 36);
