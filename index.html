@@ -99,11 +99,12 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 .app.wide .pad button small { font-size: 12px; }
 @media (max-height: 520px) {
   .pad button, .app.wide .pad button, .pad.big button { height: clamp(44px, 13dvh, 60px); }
-  .app.wide .side { width: 186px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-  .app.wide .side .box:first-child { grid-row: span 3; }
-  .app.wide .box { padding: 3px 3px 2px; }
-  .app.wide .box .big { font-size: 14px; }
 }
+/* 오른쪽 정보 칸이 판보다 길어지면(폴드 펼침·가로 화면) 세 칸씩 접어서 버튼 줄을 밀어내지 않게 — layout()이 붙임 */
+.app.tight .side { width: 186px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.app.tight .side .box:first-child { grid-row: span 3; }
+.app.tight .box { padding: 3px 3px 2px; }
+.app.tight .box .big { font-size: 14px; }
 
 /* 덮는 화면(시작·멈춤·끝·설정) = 오락기 화면 카드 */
 .sheet { position: fixed; inset: 0; background: var(--veil); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
@@ -264,10 +265,19 @@ function layout() {
   // 가로가 세로의 0.7배를 넘으면(폴드 펼침·태블릿·가로로 눕힘) 넓은 화면
   const wide = innerWidth / innerHeight > 0.7;
   app.classList.toggle("wide", wide);
-  const availH = app.clientHeight - head.offsetHeight - pad.offsetHeight - 40;
-  const availW = Math.min(app.clientWidth, wide ? 760 : 520) - 24 - app.querySelector(".side").offsetWidth - 10 - 8;
-  CELL = Math.max(8, Math.floor(Math.min(availH / BC.H, availW / BC.W)));
-  setCanvas(boardC, CELL * BC.W, CELL * BC.H);
+  const side = app.querySelector(".side");
+  const fit = () => {
+    const availH = app.clientHeight - head.offsetHeight - pad.offsetHeight - 40;
+    const availW = Math.min(app.clientWidth, wide ? 760 : 520) - 24 - side.offsetWidth - 10 - 8;
+    CELL = Math.max(8, Math.floor(Math.min(availH / BC.H, availW / BC.W)));
+    setCanvas(boardC, CELL * BC.W, CELL * BC.H);
+  };
+  app.classList.remove("tight");
+  fit();
+  // 정보 칸이 판보다 길면 세 칸씩 접고 다시 맞춤
+  if (side.offsetHeight > boardC.offsetHeight + 4) { app.classList.add("tight"); fit(); }
+  // 그래도 버튼 줄이 화면 밖으로 밀리면 판을 한 칸씩 줄임
+  while (app.scrollHeight > app.clientHeight + 1 && CELL > 8) { CELL--; setCanvas(boardC, CELL * BC.W, CELL * BC.H); }
   setCanvas(holdC, 50, 36);
   setCanvas(nextC, 50, 3 * 40);
   draw();
