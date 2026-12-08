@@ -214,6 +214,7 @@ function setMode(m) {
   applySettings();
 }
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+$("b-blast").onclick = () => setMode("blast"); // 첫 화면에서 바로 블록 맞추기
 
 if (!Array.isArray(SAVE.branks)) SAVE.branks = [];
 if (SAVE.mode === "blast") setMode("blast");

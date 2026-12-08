@@ -127,6 +127,7 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
   background: var(--frame); color: var(--out); border: 3px solid var(--out); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 5px 0 var(--out); }
 .btn:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 1px 0 var(--out); }
 .btn.light { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line), 0 5px 0 var(--out); font-family: var(--hand); font-size: 19px; height: 46px; }
+.btn.blast { background: var(--cyan); }
 .btn.go::after { content: " ▶"; animation: blink 1s steps(2) infinite; }
 .lvpick { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 4px; }
 .lvpick button { font-family: var(--mono); width: 40px; height: 40px; background: var(--panel2); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); font-size: 20px; }
@@ -213,10 +214,13 @@ body.mode-blast .bplay { display: flex; }
   <div class="card">
     <h2>블록 <b>캠프</b></h2>
     <div class="sub">★ BLOCK CAMP ★</div>
-    <p>떨어지는 블록을 맞춰 가로줄을 꽉 채우면 사라져요.</p>
+    <p>게임을 골라요!</p>
+    <button class="btn go" id="b-start">떨어지는 블록</button>
+    <p class="how" style="margin-top:6px">떨어지는 블록을 맞춰 가로줄을 꽉 채우면 사라져요.</p>
     <div class="lvpick"><button id="lv-m">−</button><div><small style="color:var(--dim)">시작 단계</small><br><span id="lv">1</span></div><button id="lv-p">+</button></div>
     <ol class="ranks" id="ranks"></ol>
-    <button class="btn go" id="b-start">시작하기</button>
+    <button class="btn go blast" id="b-blast">블록 맞추기</button>
+    <p class="how" style="margin-top:6px">조각을 끌어다 놓아 가로·세로줄을 채워요. 시간 제한 없어요.</p>
     <button class="btn light" id="b-set2">⚙ 설정</button>
     <p class="how"><span id="how-touch">화면을 톡 = 돌리기 · 옆으로 끌기 = 옮기기 · 천천히 아래로 = 내리기 · 아래로 휙 = 바로 내리기 · 위로 휙 = 보관</span><span class="kbd"><br>키보드: ← → 옮기기 · ↑ 돌리기 · ↓ 내리기 · 스페이스 바로 내리기 · C 보관 · P 멈춤</span></p>
   </div>
