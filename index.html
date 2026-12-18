@@ -157,7 +157,7 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 .mini span { background: var(--out); border: 2px solid var(--line); padding: 4px 10px; color: var(--soft); }
 /* 위 탭: 떨어지는 블록 ↔ 블록 맞추기 */
 .tabs { flex: none; display: flex; gap: 6px; margin-bottom: 6px; }
-.tabs button { flex: 1 1 0; height: 34px; font-family: var(--hand); font-size: 19px; color: var(--dim); white-space: nowrap;
+.tabs button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 2px; font-family: var(--hand); font-size: clamp(15px, 4.5vw, 19px); color: var(--dim); white-space: nowrap;
   background: var(--panel); border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line); }
 .tabs button.on { color: var(--out); background: var(--cyan); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), 0 3px 0 var(--out); }
 /* 블록 맞추기 화면 */
@@ -172,11 +172,72 @@ body.mode-blast .bplay { display: flex; }
 #btray { display: block; touch-action: none; margin-top: 6px; }
 #bdrag { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; display: none; filter: drop-shadow(0 6px 0 rgba(0,0,0,.45)); }
 .tag { display: inline-block; background: var(--yellow); color: var(--out); padding: 3px 12px; font-size: 13px; font-family: var(--mono); margin-top: 6px; border: 2px solid var(--out); animation: blink 1s steps(2) infinite; }
+/* 숫자 추리 화면 */
+body.mode-guess .play, body.mode-guess .pad { display: none !important; }
+body.mode-guess .app { touch-action: manipulation; }
+.gplay { display: none; position: relative; flex: 1; min-height: 0; flex-direction: column; gap: 8px; width: 100%; max-width: 440px; margin: 0 auto; padding-top: 2px; }
+body.mode-guess .gplay { display: flex; }
+.ginfo { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 13px; color: var(--soft); padding: 0 2px; }
+.ginfo b { color: var(--yellow); font-weight: 400; }
+#gkind { font-family: var(--hand); font-size: 19px; color: var(--cyan); }
+.glist { flex: 1; min-height: 60px; overflow-y: auto; touch-action: pan-y; background: var(--board); margin: 6px 6px 2px; padding: 8px 8px;
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 0 0 3px var(--out), 0 0 0 6px var(--frame), 0 0 0 9px var(--out); }
+.ghelp { margin: auto; text-align: center; font-family: var(--pix); font-size: 12px; line-height: 2; color: var(--soft); }
+.ghelp b { font-family: var(--hand); font-weight: 400; font-size: 18px; color: var(--yellow); }
+.ghelp .pin { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.grow { display: flex; align-items: center; gap: 5px; }
+.grow.new { animation: rowin .35s steps(4); }
+@keyframes rowin { from { opacity: 0; transform: translateX(-10px); } }
+.grow > i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--dim); width: 18px; text-align: right; margin-right: 2px; }
+.dg { width: var(--dg, 34px); height: var(--dg, 34px); flex: none; display: grid; place-items: center; font-family: var(--mono); font-size: calc(var(--dg, 34px) * .56);
+  line-height: 1; color: var(--out); border: 2px solid var(--out); box-shadow: inset 2px 2px 0 rgba(255,255,255,.55), inset -2px -2px 0 rgba(0,0,0,.25); }
+.dg.big { --dg: 46px; }
+.d0 { background: #5ef2e0; } .d1 { background: #ffd84d; } .d2 { background: #b48cff; } .d3 { background: #8ef06a; } .d4 { background: #ff6fae; }
+.d5 { background: #6f9bff; } .d6 { background: #ff9a4d; } .d7 { background: #fff4e0; } .d8 { background: #ff7070; } .d9 { background: #7fe7ff; }
+.gres { margin-left: auto; display: flex; gap: 4px; align-items: center; padding-left: 6px; }
+.pin { width: 14px; height: 14px; flex: none; }
+.pin.s { background: var(--yellow); border: 2px solid var(--out); box-shadow: 0 0 6px color-mix(in srgb, var(--yellow) 70%, transparent); }
+.pin.b { border: 3px solid var(--cyan); }
+.gres .none { font-family: var(--hand); font-size: 17px; color: var(--dim); }
+.gnow { display: flex; justify-content: center; gap: 8px; }
+.slot { width: 46px; height: 46px; border: 3px dashed var(--line); background: rgba(255,255,255,.03); }
+.gmsg { height: 14px; margin-top: -4px; text-align: center; font-family: var(--pix); font-size: 12px; color: var(--pink); }
+.gmemo { display: flex; gap: 3px; align-items: center; }
+.gmemo b { font-family: var(--hand); font-weight: 400; color: var(--cyan); font-size: 16px; margin-right: 2px; white-space: nowrap; }
+.gmemo button { flex: 1 1 0; min-width: 0; height: 30px; font-family: var(--mono); font-size: 14px; background: var(--panel); color: var(--soft);
+  border: 2px solid var(--out); box-shadow: inset 0 0 0 1px var(--line); }
+.gmemo button.x { color: var(--dim); text-decoration: line-through; opacity: .5; }
+.gmemo button.o { background: var(--green); color: var(--out); }
+.gpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding-bottom: 4px; }
+.gpad button { height: clamp(44px, 7dvh, 62px); font-family: var(--mono); font-size: 22px; background: var(--panel2); color: var(--ink); border-radius: 6px;
+  border: 3px solid var(--out); box-shadow: inset 0 3px 0 rgba(255,255,255,.15), 0 4px 0 var(--out); }
+.gpad button:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,.1), 0 1px 0 var(--out); }
+.gpad button.x { opacity: .35; }
+.gpad button.o { color: var(--green); box-shadow: inset 0 0 0 2px var(--green), 0 4px 0 var(--out); }
+.gpad button.used { opacity: .2; }
+.gpad .del { grid-column: span 2; background: var(--pink); color: var(--out); font-family: var(--hand); font-size: 21px; }
+.gpad .ok { grid-column: span 3; background: var(--green); color: var(--out); font-family: var(--hand); font-size: 23px; }
+.gans { display: flex; justify-content: center; gap: 6px; margin: 10px 0 4px; --dg: 44px; }
+.btn.guess { background: var(--yellow); }
+/* 가로로 눕힌 폰: 왼쪽 기록, 오른쪽 넣는 칸·숫자판 */
+@media (max-height: 520px) and (orientation: landscape) {
+  body.mode-guess .app { max-width: 840px; }
+  body.mode-guess .gplay { display: grid; max-width: 820px; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; row-gap: 6px; }
+  .ginfo { grid-column: 1 / -1; }
+  .glist { grid-column: 1; grid-row: 2 / 6; min-height: 0; }
+  .gnow, .gmsg, .gmemo, .gpad { grid-column: 2; }
+  .gpad { align-self: end; gap: 5px; }
+  .gpad button { height: clamp(34px, 10dvh, 48px); font-size: 18px; }
+  .gmemo button { height: 26px; }
+  .slot, .dg.big { width: 38px; height: 38px; --dg: 38px; }
+}
+#go-stat { flex-wrap: wrap; gap: 5px; } #go-stat span { white-space: nowrap; padding: 4px 8px; }
+.btn:disabled { opacity: .45; }
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <nav class="tabs" id="tabs"><button data-mode="fall" class="on">떨어지는 블록</button><button data-mode="blast">블록 맞추기</button></nav>
+  <nav class="tabs" id="tabs"><button data-mode="fall" class="on">떨어지는 블록</button><button data-mode="blast">블록 맞추기</button><button data-mode="guess">숫자 추리</button></nav>
   <header>
     <div class="logo">블록 <b>캠프</b></div>
     <div class="score"><small>SCORE</small><span id="score">0</span></div>
@@ -212,6 +273,16 @@ body.mode-blast .bplay { display: flex; }
     <div class="bwrap"><canvas id="bboard"></canvas><div class="pop" id="bpop"></div></div>
     <canvas id="btray"></canvas>
   </div>
+
+  <div class="gplay" id="gplay">
+    <div class="ginfo"><span id="gkind">오늘의 문제</span><span id="gleft"></span></div>
+    <div class="glist" id="glist"></div>
+    <div class="pop" id="gpop"></div>
+    <div class="gnow" id="gnow"></div>
+    <div class="gmsg" id="gmsg"></div>
+    <div class="gmemo" id="gmemo"><b>메모</b></div>
+    <div class="gpad" id="gpad"></div>
+  </div>
 </div>
 <canvas id="bdrag"></canvas>
 
@@ -226,6 +297,8 @@ body.mode-blast .bplay { display: flex; }
     <ol class="ranks" id="ranks"></ol>
     <button class="btn go blast" id="b-blast">블록 맞추기</button>
     <p class="how" style="margin-top:6px">조각을 끌어다 놓아 가로·세로줄을 채워요. 시간 제한 없어요.</p>
+    <button class="btn go guess" id="b-guess">숫자 추리</button>
+    <p class="how" style="margin-top:6px">숨은 숫자를 힌트로 맞혀요. 매일 바뀌는 오늘의 문제도 있어요.</p>
     <button class="btn light" id="b-set2">⚙ 설정</button>
     <p class="how"><span id="how-touch">화면을 톡 = 돌리기 · 옆으로 끌기 = 옮기기 · 천천히 아래로 = 내리기 · 아래로 휙 = 바로 내리기 · 위로 휙 = 보관</span><span class="kbd"><br>키보드: ← → 옮기기 · ↑ 돌리기 · ↓ 내리기 · 스페이스 바로 내리기 · C 보관 · P 멈춤</span></p>
   </div>
@@ -280,6 +353,38 @@ body.mode-blast .bplay { display: flex; }
   </div>
 </div>
 
+<div class="sheet" id="s-gmenu">
+  <div class="card">
+    <h2>PAUSE</h2>
+    <div class="sub">숫자 추리</div>
+    <div class="mini"><span id="gm-kind"></span><span id="gm-left"></span></div>
+    <button class="btn go" id="gm-resume">계속하기</button>
+    <button class="btn light" id="gm-daily">오늘의 문제</button>
+    <div class="opt"><h4>새 문제</h4>
+      <div class="seg" data-opt="glen"><button data-v="3">3자리 · 9번</button><button data-v="4">4자리 · 10번</button></div>
+      <button class="btn light" id="gm-new" style="margin-top:8px">새 문제 시작</button></div>
+    <div class="opt"><h4>남은 후보 수</h4>
+      <div class="seg" data-opt="ghint"><button data-v="off">숨기기</button><button data-v="on">보기</button></div>
+      <p>지금까지 힌트와 맞는 수가 몇 개 남았는지 알려줘요. 어려우면 켜 보세요.</p></div>
+    <button class="btn light" id="gm-set">⚙ 설정</button>
+    <p class="how" id="gm-stat"></p>
+    <p class="how">숨은 수는 같은 숫자가 없어요(0으로 시작할 수 있어요). <span class="pin s" style="display:inline-block;vertical-align:-2px"></span> 숫자와 자리까지 맞음 · <span class="pin b" style="display:inline-block;vertical-align:-2px"></span> 숫자는 있는데 자리가 다름. 메모 칸의 숫자를 누를 때마다 ✕(없음) → 초록(있음) → 지움.</p>
+  </div>
+</div>
+
+<div class="sheet" id="s-gover">
+  <div class="card">
+    <h2 id="go-title">정답!</h2>
+    <div class="sub" id="go-sub">숫자 추리</div>
+    <div class="gans" id="go-ans"></div>
+    <p id="go-msg"></p>
+    <div class="mini" id="go-stat"></div>
+    <button class="btn go" id="go-new">새 문제</button>
+    <button class="btn light" id="go-daily">오늘의 문제</button>
+    <button class="btn light" id="go-look">기록 다시 보기</button>
+  </div>
+</div>
+
 <div class="sheet" id="s-set">
   <div class="card">
     <h2>설정</h2>
@@ -301,6 +406,7 @@ body.mode-blast .bplay { display: flex; }
 
 <script src="game.js"></script>
 <script src="blast.js"></script>
+<script src="guess.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const KEY = "blockcamp-v1";
@@ -317,7 +423,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } c
 
 let S = null;          // 게임 상태(game.js)
 let running = false;   // 진행 중(멈춤·끝이 아님)
-let MODE = "fall";     // 탭: fall(떨어지는 블록) / blast(블록 맞추기, blast-ui.js)
+let MODE = "fall";     // 탭: fall(떨어지는 블록) / blast(블록 맞추기, blast-ui.js) / guess(숫자 추리, guess-ui.js)
 let fallT = 0, lockT = 0, clearT = 0, lastTS = 0;
 let CELL = 24;
 let BOARD_BG = "#0c0a1e", GRID = "rgba(255,111,174,.13)";
@@ -329,6 +435,7 @@ const nextC = $("next"), nctx = nextC.getContext("2d");
 function setCanvas(c, w, h) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); c.style.width = w + "px"; c.style.height = h + "px"; c.getContext("2d").setTransform(DPR, 0, 0, DPR, 0, 0); }
 function layout() {
   if (MODE === "blast") { blastLayout(); return; }
+  if (MODE === "guess") { guessLayout(); return; }
   const app = $("app"), head = app.querySelector("header"), pad = $("pad");
   // 가로가 세로의 0.7배를 넘으면(폴드 펼침·태블릿·가로로 눕힘) 넓은 화면
   const wide = innerWidth / innerHeight > 0.7;
@@ -491,7 +598,7 @@ $("pad").querySelectorAll("button").forEach((b) => {
 
 const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "down", ArrowUp: "cw", x: "cw", X: "cw", z: "ccw", Z: "ccw", " ": "hard", c: "hold", C: "hold", Shift: "hold" };
 addEventListener("keydown", (e) => {
-  if (MODE !== "fall") { if (e.key === "Escape" || e.key === "p" || e.key === "P") openBMenu(); return; }
+  if (MODE !== "fall") { if (e.key === "Escape" || e.key === "p" || e.key === "P") modeMenu(); return; }
   if (e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); togglePause(); return; }
   if (e.key === "Enter" && !running) { const btn = document.querySelector(".sheet.on .btn"); if (btn) btn.click(); return; }
   const k = KEYS[e.key]; if (!k) return;
@@ -543,7 +650,7 @@ function applySettings() {
   document.querySelector('meta[name="theme-color"]').content = space ? "#120f2e" : "#1b1738";
   $("pad").classList.toggle("hidden", SAVE.ctrl === "touch");
   $("pad").classList.toggle("big", SAVE.btn === "big");
-  const fall = MODE === "fall"; // 블록 맞추기는 끌어다 놓기뿐이라 조작 설정을 숨김
+  const fall = MODE === "fall"; // 블록 맞추기·숫자 추리는 끌어다 놓기뿐이라 조작 설정을 숨김
   $("opt-ctrl").style.display = fall ? "" : "none";
   $("opt-size").style.display = SAVE.ctrl === "touch" || !fall ? "none" : "";
   $("opt-sens").style.display = SAVE.ctrl === "buttons" || !fall ? "none" : "";
@@ -567,7 +674,7 @@ function openSettings() {
 }
 function closeSettings() {
   $("s-set").classList.remove("on");
-  if (MODE === "blast") return;
+  if (MODE !== "fall") return;
   if (setFrom === "game" && S && !S.over) { running = true; togglePause(); } // 게임 중이었으면 '잠깐 쉬어요'로 돌아가 직접 계속하기
   else $("s-start").classList.add("on");
 }
@@ -647,7 +754,7 @@ function home() {
 $("lv-m").onclick = () => { SAVE.startLevel = Math.max(1, SAVE.startLevel - 1); $("lv").textContent = SAVE.startLevel; store(); };
 $("lv-p").onclick = () => { SAVE.startLevel = Math.min(15, SAVE.startLevel + 1); $("lv").textContent = SAVE.startLevel; store(); };
 $("b-start").onclick = start; $("b-again").onclick = start; $("b-restart").onclick = start;
-$("b-resume").onclick = togglePause; $("b-pause").onclick = () => (MODE === "blast" ? openBMenu() : togglePause());
+$("b-resume").onclick = togglePause; $("b-pause").onclick = () => modeMenu();
 $("b-home").onclick = home; $("b-home2").onclick = home;
 document.addEventListener("visibilitychange", () => { if (document.hidden && running) togglePause(); });
 
@@ -655,5 +762,6 @@ updateBest(); home(); applySettings();
 requestAnimationFrame(loop);
 </script>
 <script src="blast-ui.js"></script>
+<script src="guess-ui.js"></script>
 </body>
 </html>

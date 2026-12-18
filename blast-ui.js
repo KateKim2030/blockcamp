@@ -1,5 +1,5 @@
 /* 블록 맞추기 — 화면·조작. index.html 의 공통 도구($, SAVE, store, block, setCanvas, SFX, tone, DPR, COLORS, BOARD_BG, GRID)를 씀.
-   탭: 떨어지는 블록(fall) ↔ 블록 맞추기(blast). 바꾸면 떨어지는 블록 게임은 '잠깐 쉬어요'로 멈춰 두고, 블록 맞추기는 판을 저장해 둠. */
+   탭 전환(setMode)도 여기 있음. 바꾸면 떨어지는 블록 게임은 '잠깐 쉬어요'로 멈춰 두고, 블록 맞추기는 판을 저장해 둠. */
 const PAL = Object.values(COLORS);
 let B = null;                 // 블록 맞추기 상태(blast.js)
 let BCELL = 32, TRAY_H = 120;
@@ -187,32 +187,35 @@ $("bo-again").onclick = blastStart;
 $("bm-set").onclick = () => { $("s-bmenu").classList.remove("on"); openSettings(); };
 
 /* ---------- 탭 ---------- */
-const FALL_SHEETS = ["s-start", "s-pause", "s-over"];
+// 떨어지는 블록(fall) · 블록 맞추기(blast) · 숫자 추리(guess, guess-ui.js).
+// 떨어지는 블록을 떠나면 '잠깐 쉬어요'로 멈추고, 돌아오면 그때 떠 있던 화면을 다시 띄움.
+const MODES = ["fall", "blast", "guess"];
+const MODE_SHEETS = { fall: ["s-start", "s-pause", "s-over"], blast: ["s-bmenu", "s-bover"], guess: ["s-gmenu", "s-gover"] };
 let fallOn = [];
 function setMode(m) {
-  if (m !== "fall" && m !== "blast") m = "fall";
+  if (!MODES.includes(m)) m = "fall";
   if (m === MODE) return;
   $("s-set").classList.remove("on");
-  if (m === "blast") {
+  if (MODE === "fall") {
     if (running) togglePause();                       // 떨어지는 블록은 멈춰 둠
-    fallOn = FALL_SHEETS.filter((id) => $(id).classList.contains("on"));
-    FALL_SHEETS.forEach((id) => $(id).classList.remove("on"));
-  } else {
-    ["s-bmenu", "s-bover"].forEach((id) => $(id).classList.remove("on"));
-    endDrag(null, true);
+    fallOn = MODE_SHEETS.fall.filter((id) => $(id).classList.contains("on"));
   }
+  if (MODE === "blast") endDrag(null, true);
+  MODE_SHEETS[MODE].forEach((id) => $(id).classList.remove("on"));
   MODE = m; SAVE.mode = m; store();
   document.body.classList.toggle("mode-blast", m === "blast");
+  document.body.classList.toggle("mode-guess", m === "guess");
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
   if (m === "fall") {
     fallOn.forEach((id) => $(id).classList.add("on"));
     $("score").textContent = S ? S.score.toLocaleString() : "0";
-  } else if (!B || B.over) {
-    B = SAVE.blast ? BB.load(SAVE.blast) : null;
-    if (!B || B.over) blastStart();
-  }
+  } else if (m === "blast") {
+    if (!B || B.over) { B = SAVE.blast ? BB.load(SAVE.blast) : null; if (!B || B.over) blastStart(); }
+  } else guessEnter();
   applySettings();
 }
+// 멈춤 버튼·Esc: 탭마다 자기 메뉴
+function modeMenu() { if (MODE === "blast") openBMenu(); else if (MODE === "guess") openGMenu(); else togglePause(); }
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 $("b-blast").onclick = () => setMode("blast"); // 첫 화면에서 바로 블록 맞추기
 
