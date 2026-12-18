@@ -55,6 +55,11 @@ header { display: flex; align-items: center; gap: 8px; height: 46px; flex: none;
 .score span { font-family: var(--mono); font-size: 20px; color: var(--yellow); text-shadow: 2px 2px 0 var(--frame-d); }
 .icon-btn { width: 38px; height: 38px; background: var(--panel2); color: var(--ink); display: grid; place-items: center; font-size: 16px; flex: none;
   border: 3px solid var(--out); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--out); }
+/* 일시정지: 잘 보이게 노란 버튼 + 글자. 두 줄 막대는 글꼴(이모지)에 기대지 않고 직접 그림 */
+.pause-btn { width: auto; padding: 0 10px 0 9px; grid-auto-flow: column; gap: 6px; background: var(--yellow); color: var(--out);
+  font-family: var(--hand); font-size: 19px; box-shadow: inset 0 3px 0 rgba(255,255,255,.45), 0 3px 0 var(--out); }
+.pause-btn i { display: block; width: 12px; height: 14px; border-left: 4px solid; border-right: 4px solid; }
+.pause-btn:active { box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 1px 0 var(--out) !important; }
 .icon-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--line), 0 1px 0 var(--out); }
 
 .play { flex: none; margin: auto 0; display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
@@ -176,7 +181,7 @@ body.mode-blast .bplay { display: flex; }
     <div class="logo">블록 <b>캠프</b></div>
     <div class="score"><small>SCORE</small><span id="score">0</span></div>
     <button class="icon-btn" id="b-set" aria-label="설정">⚙</button>
-    <button class="icon-btn" id="b-pause" aria-label="멈춤">⏸</button>
+    <button class="icon-btn pause-btn" id="b-pause" aria-label="일시정지"><i></i>멈춤</button>
   </header>
 
   <div class="play">
