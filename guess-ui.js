@@ -155,7 +155,7 @@ $("gm-set").onclick = () => { $("s-gmenu").classList.remove("on"); openSettings(
 $("go-new").onclick = gstartNew;
 $("go-daily").onclick = gstartDaily;
 $("go-look").onclick = () => $("s-gover").classList.remove("on");
-$("b-guess").onclick = () => setMode("guess");
+$("b-guess").onclick = () => pickGame("guess");
 
 addEventListener("keydown", (e) => {
   if (MODE !== "guess" || document.querySelector(".sheet.on")) return;
@@ -165,3 +165,4 @@ addEventListener("keydown", (e) => {
 });
 
 if (SAVE.mode === "guess") setMode("guess");
+pickerInfo();

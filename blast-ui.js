@@ -190,7 +190,7 @@ $("bm-set").onclick = () => { $("s-bmenu").classList.remove("on"); openSettings(
 // 떨어지는 블록(fall) · 블록 맞추기(blast) · 숫자 추리(guess, guess-ui.js).
 // 떨어지는 블록을 떠나면 '잠깐 쉬어요'로 멈추고, 돌아오면 그때 떠 있던 화면을 다시 띄움.
 const MODES = ["fall", "blast", "guess"];
-const MODE_SHEETS = { fall: ["s-start", "s-pause", "s-over"], blast: ["s-bmenu", "s-bover"], guess: ["s-gmenu", "s-gover"] };
+const MODE_SHEETS = { fall: ["s-pause", "s-over"], blast: ["s-bmenu", "s-bover"], guess: ["s-gmenu", "s-gover"] };
 let fallOn = [];
 function setMode(m) {
   if (!MODES.includes(m)) m = "fall";
@@ -209,6 +209,7 @@ function setMode(m) {
   if (m === "fall") {
     fallOn.forEach((id) => $(id).classList.add("on"));
     $("score").textContent = S ? S.score.toLocaleString() : "0";
+    if (!fallOn.length) { if (S && !S.over) { running = true; togglePause(); } else start(); } // 하던 판은 '잠깐 쉬어요', 없으면 새 판
   } else if (m === "blast") {
     if (!B || B.over) { B = SAVE.blast ? BB.load(SAVE.blast) : null; if (!B || B.over) blastStart(); }
   } else guessEnter();
@@ -217,7 +218,30 @@ function setMode(m) {
 // 멈춤 버튼·Esc: 탭마다 자기 메뉴
 function modeMenu() { if (MODE === "blast") openBMenu(); else if (MODE === "guess") openGMenu(); else togglePause(); }
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
-$("b-blast").onclick = () => setMode("blast"); // 첫 화면에서 바로 블록 맞추기
+
+/* ---------- 첫 화면: 게임 고르기 ---------- */
+// 어느 게임에서든 '게임 고르기'로 열 수 있음. 하던 판은 그대로 두고(떨어지는 블록은 멈춘 채), 고르면 그 게임으로.
+function pickerInfo() {
+  const best = (r) => (r && r[0] ? r[0].score.toLocaleString() : "");
+  $("pk-fall").innerHTML = best(SAVE.ranks) && "최고<br>" + best(SAVE.ranks);
+  $("pk-blast").innerHTML = best(SAVE.branks) && "최고<br>" + best(SAVE.branks);
+  const d = typeof dailyDone === "function" ? dailyDone() : null;
+  $("pk-guess").innerHTML = d ? (d.win ? `오늘 ✓<br>${d.tries}번` : "오늘<br>내일 다시") : "오늘의<br>문제";
+}
+function openPicker() {
+  if (MODE === "fall" && running) togglePause();
+  MODE_SHEETS[MODE].forEach((id) => $(id).classList.remove("on"));
+  pickerInfo(); $("s-start").classList.add("on");
+}
+function pickGame(m) {
+  $("s-start").classList.remove("on");
+  if (m !== MODE) { setMode(m); return; }
+  if (m === "fall") { if (S && !S.over) { if (!running) { running = true; togglePause(); } } else start(); }
+}
+$("b-start").onclick = () => pickGame("fall");
+$("b-blast").onclick = () => pickGame("blast");
+$("b-home").onclick = openPicker; $("b-home2").onclick = openPicker;
+document.querySelectorAll(".pick-open").forEach((el) => (el.onclick = openPicker));
 
 if (!Array.isArray(SAVE.branks)) SAVE.branks = [];
 if (SAVE.mode === "blast") setMode("blast");
