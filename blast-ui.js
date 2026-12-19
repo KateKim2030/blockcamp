@@ -187,10 +187,10 @@ $("bo-again").onclick = blastStart;
 $("bm-set").onclick = () => { $("s-bmenu").classList.remove("on"); openSettings(); };
 
 /* ---------- 탭 ---------- */
-// 떨어지는 블록(fall) · 블록 맞추기(blast) · 숫자 추리(guess, guess-ui.js).
+// 떨어지는 블록(fall) · 블록 맞추기(blast) · 숫자 추리(guess, guess-ui.js) · 등식 만들기(eq, eq-ui.js).
 // 떨어지는 블록을 떠나면 '잠깐 쉬어요'로 멈추고, 돌아오면 그때 떠 있던 화면을 다시 띄움.
-const MODES = ["fall", "blast", "guess"];
-const MODE_SHEETS = { fall: ["s-pause", "s-over"], blast: ["s-bmenu", "s-bover"], guess: ["s-gmenu", "s-gover"] };
+const MODES = ["fall", "blast", "guess", "eq"];
+const MODE_SHEETS = { fall: ["s-pause", "s-over"], blast: ["s-bmenu", "s-bover"], guess: ["s-gmenu", "s-gover"], eq: ["s-emenu", "s-eover"] };
 let fallOn = [];
 function setMode(m) {
   if (!MODES.includes(m)) m = "fall";
@@ -205,6 +205,7 @@ function setMode(m) {
   MODE = m; SAVE.mode = m; store();
   document.body.classList.toggle("mode-blast", m === "blast");
   document.body.classList.toggle("mode-guess", m === "guess");
+  document.body.classList.toggle("mode-eq", m === "eq");
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
   if (m === "fall") {
     fallOn.forEach((id) => $(id).classList.add("on"));
@@ -212,11 +213,12 @@ function setMode(m) {
     if (!fallOn.length) { if (S && !S.over) { running = true; togglePause(); } else start(); } // 하던 판은 '잠깐 쉬어요', 없으면 새 판
   } else if (m === "blast") {
     if (!B || B.over) { B = SAVE.blast ? BB.load(SAVE.blast) : null; if (!B || B.over) blastStart(); }
-  } else guessEnter();
+  } else if (m === "guess") guessEnter();
+  else eqEnter();
   applySettings();
 }
 // 멈춤 버튼·Esc: 탭마다 자기 메뉴
-function modeMenu() { if (MODE === "blast") openBMenu(); else if (MODE === "guess") openGMenu(); else togglePause(); }
+function modeMenu() { if (MODE === "blast") openBMenu(); else if (MODE === "guess") openGMenu(); else if (MODE === "eq") openEMenu(); else togglePause(); }
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
 /* ---------- 첫 화면: 게임 고르기 ---------- */
@@ -227,6 +229,7 @@ function pickerInfo() {
   $("pk-blast").innerHTML = best(SAVE.branks) && "최고<br>" + best(SAVE.branks);
   const d = typeof dailyDone === "function" ? dailyDone() : null;
   $("pk-guess").innerHTML = d ? (d.win ? `오늘 ✓<br>${d.tries}번` : "오늘<br>내일 다시") : "오늘의<br>문제";
+  if (typeof eqPickInfo === "function") eqPickInfo();
 }
 function openPicker() {
   if (MODE === "fall" && running) togglePause();
